@@ -1,0 +1,25 @@
+{
+  "name": "soltail",
+  "version": "1.0.0",
+  "description": "Solana Long-Tail Narrative, Liquidity & Wallet Intelligence Terminal powered by CoinGecko API & Solana RPC",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test test/analytics.test.js"
+  },
+  "keywords": [
+    "solana",
+    "coingecko",
+    "hackathon",
+    "analytics",
+    "defi",
+    "long-tail",
+    "onchain"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
