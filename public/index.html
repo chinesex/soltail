@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SolTail · Solana Long-Tail Narrative, Liquidity &amp; Wallet Intelligence</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- HEADER -->
+    <header class="topbar" id="topbar">
+      <div class="brand-area">
+        <div class="logo-mark" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+            <rect width="28" height="28" rx="8" fill="#14F195" fill-opacity="0.14" stroke="#14F195" stroke-opacity="0.5"/>
+            <path d="M6 19.5L11.5 13.5L15.5 16.5L22 8.5" stroke="#14F195" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="22" cy="8.5" r="2.4" fill="#8DC63F"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">SolTail <span class="brand-tag">LONG TAIL</span></div>
+          <div class="brand-sub">Solana Narrative Rotation, Pool Survival &amp; Wallet Intelligence</div>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="pill live-pill" id="solana-pill">
+          <span class="dot"></span>
+          <span id="solana-pill-text">Solana Mainnet · Connecting...</span>
+        </div>
+        <div class="pill cg-pill" id="cg-pill" title="Live CoinGecko API telemetry">
+          <span id="cg-pill-text">CoinGecko API · Syncing...</span>
+        </div>
+        <button class="btn btn-wallet" id="connect-wallet-btn" type="button">Connect Solana Wallet</button>
+        <button class="btn btn-ghost" id="refresh-btn" type="button" title="Refresh live data">↻ Refresh</button>
+      </div>
+    </header>
+
+    <!-- WARNING BANNER (only shown if any upstream rate-limit occurs) -->
+    <div id="warning-banner" class="warning-banner hidden"></div>
+
+    <!-- KPI RIBBON -->
+    <section class="kpi-grid" id="kpi-grid" aria-label="Key Market Insights">
+      <article class="kpi-card">
+        <div class="kpi-label">Solana (SOL) Spot</div>
+        <div class="kpi-value" id="kpi-sol-price">—</div>
+        <div class="kpi-sub" id="kpi-sol-sub">Loading live CoinGecko data...</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">Leading Narrative Rotation</div>
+        <div class="kpi-value" id="kpi-narrative-name">—</div>
+        <div class="kpi-sub" id="kpi-narrative-sub">Analyzing 780+ categories...</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">Long-Tail Pool Health</div>
+        <div class="kpi-value" id="kpi-pool-health">—</div>
+        <div class="kpi-sub" id="kpi-pool-sub">Scanning live Solana DEX pools...</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">Global Crypto Pulse</div>
+        <div class="kpi-value" id="kpi-global-mcap">—</div>
+        <div class="kpi-sub" id="kpi-global-sub">Global MCap &amp; BTC dominance</div>
+      </article>
+    </section>
+
+    <!-- NAVIGATION TABS -->
+    <nav class="tabs" id="main-tabs" role="tablist">
+      <button class="tab active" data-tab="narratives" role="tab" aria-selected="true">1. Narrative Rotation</button>
+      <button class="tab" data-tab="pools" role="tab" aria-selected="false">2. Pool Survival Scanner</button>
+      <button class="tab" data-tab="wallet" role="tab" aria-selected="false">3. Solana Wallet Analyzer</button>
+      <button class="tab" data-tab="studio" role="tab" aria-selected="false">4. Data Story &amp; Embeds</button>
+    </nav>
+
+    <!-- TAB 1: NARRATIVE ROTATION -->
+    <section class="panel-view active" id="view-narratives">
+      <div class="split-2">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Sector Rotation Quadrant</h2>
+              <p class="muted">24h Market Cap Change vs. Capital Velocity (24h Vol / MCap). Bubble size = Sector MCap.</p>
+            </div>
+            <span class="chip chip-cg">CoinGecko Categories</span>
+          </div>
+          <div id="rotation-chart" class="chart-container"></div>
+          <div id="chart-tooltip" class="chart-tooltip hidden"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Narrative Rotation Rankings</h2>
+              <p class="muted">Deterministic 0–100 Rotation Score blending momentum &amp; turnover.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Sector</th>
+                  <th class="num">Score</th>
+                  <th class="num">24h</th>
+                  <th class="num">Vol/MCap</th>
+                  <th class="num">MCap</th>
+                  <th>Regime</th>
+                </tr>
+              </thead>
+              <tbody id="narrative-tbody">
+                <tr><td colspan="6" class="loading-cell">Loading live CoinGecko category rankings...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt-18">
+        <div class="card-head">
+          <div>
+            <h2>Solana Ecosystem Leaders (7-Day Live Sparklines)</h2>
+            <p class="muted">Top Solana tokens by market cap with 1h / 24h / 7d divergence and liquidity velocity.</p>
+          </div>
+          <input id="coin-search" class="input-sm" type="search" placeholder="Filter token (e.g. JUP, RAY, BONK)..." />
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Token</th>
+                <th class="num">Price</th>
+                <th class="num">1h</th>
+                <th class="num">24h</th>
+                <th class="num">7d</th>
+                <th class="num">24h Vol</th>
+                <th class="num">Market Cap</th>
+                <th>7d Trend</th>
+              </tr>
+            </thead>
+            <tbody id="coins-tbody">
+              <tr><td colspan="8" class="loading-cell">Loading Solana ecosystem markets...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LONG-TAIL POOL SURVIVAL SCANNER -->
+    <section class="panel-view" id="view-pools">
+      <div class="card">
+        <div class="card-head wrap-head">
+          <div>
+            <h2>Long-Tail Solana Pool Health &amp; Survival Scanner</h2>
+            <p class="muted">Live Solana DEX pools scored 0–100 across Liquidity Depth (35), Vol/Liq Turnover (20), Orderflow Balance (20), FDV/Liq Ratio (15), and Age (10).</p>
+          </div>
+          <div class="controls-row">
+            <div class="seg-group" id="pool-source-toggle">
+              <button class="seg active" data-source="trending" type="button">Trending Pools</button>
+              <button class="seg" data-source="new" type="button">Fresh Launches</button>
+            </div>
+            <div class="seg-group" id="pool-verdict-filter">
+              <button class="seg active" data-verdict="all" type="button">All</button>
+              <button class="seg" data-verdict="Healthy" type="button">Healthy</button>
+              <button class="seg" data-verdict="Watch" type="button">Watch</button>
+              <button class="seg" data-verdict="Fragile" type="button">Fragile</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="pool-summary-bar" id="pool-summary-bar"></div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Pool / DEX</th>
+                <th class="num">Health</th>
+                <th class="num">Liquidity</th>
+                <th class="num">24h Vol</th>
+                <th class="num">Vol/Liq</th>
+                <th>Orderflow (24h Buys/Sells)</th>
+                <th class="num">24h %</th>
+                <th>Risk Signals</th>
+                <th>Links</th>
+              </tr>
+            </thead>
+            <tbody id="pools-tbody">
+              <tr><td colspan="9" class="loading-cell">Scanning live Solana DEX pools via CoinGecko Onchain...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SOLANA WALLET ANALYZER -->
+    <section class="panel-view" id="view-wallet">
+      <div class="card">
+        <div class="card-head wrap-head">
+          <div>
+            <h2>Live Solana Wallet Exposure &amp; Concentration Analyzer</h2>
+            <p class="muted">Reads live SOL + SPL / Token-2022 balances directly from Solana Mainnet RPC and prices every holding via CoinGecko API.</p>
+          </div>
+          <span class="chip chip-sol">Solana Mainnet RPC + CoinGecko</span>
+        </div>
+
+        <form id="wallet-form" class="wallet-bar">
+          <input
+            id="wallet-input"
+            class="input-lg"
+            type="text"
+            placeholder="Paste any Solana public address (base58) or click Connect Wallet..."
+            autocomplete="off"
+          />
+          <button class="btn btn-primary" type="submit" id="wallet-inspect-btn">Inspect Wallet</button>
+        </form>
+
+        <div class="demo-wallets">
+          <span class="muted">Quick live public Solana addresses:</span>
+          <button type="button" class="chip-btn" data-addr="86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY">toly.sol (Anatoly)</button>
+          <button type="button" class="chip-btn" data-addr="vines1vzrYbzLMRdu58ou5XTby4qAqVRLmqo36NKPTg">Solana Foundation Stake</button>
+          <button type="button" class="chip-btn" data-addr="5Q544fKrFoe6tsEbD7S8EmxGTJYAKtTVhAW5Q5pge4j1">Raydium Authority V4</button>
+        </div>
+
+        <div id="wallet-status" class="wallet-status hidden"></div>
+
+        <div id="wallet-results" class="wallet-results hidden">
+          <div class="wallet-kpis">
+            <div class="mini-kpi">
+              <div class="kpi-label">Total Priced Value</div>
+              <div class="kpi-value" id="w-total-usd">$0.00</div>
+            </div>
+            <div class="mini-kpi">
+              <div class="kpi-label">Native SOL Balance</div>
+              <div class="kpi-value" id="w-sol-bal">0 SOL</div>
+            </div>
+            <div class="mini-kpi">
+              <div class="kpi-label">HHI Concentration Score</div>
+              <div class="kpi-value" id="w-hhi">—</div>
+            </div>
+            <div class="mini-kpi">
+              <div class="kpi-label">SPL Token Accounts</div>
+              <div class="kpi-value" id="w-token-count">0</div>
+            </div>
+          </div>
+
+          <div class="alloc-bar-wrap">
+            <div class="alloc-label">Portfolio Weight Distribution</div>
+            <div class="alloc-bar" id="w-alloc-bar"></div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Asset</th>
+                  <th class="num">Balance</th>
+                  <th class="num">Live Price</th>
+                  <th class="num">24h</th>
+                  <th class="num">USD Value</th>
+                  <th class="num">Weight</th>
+                </tr>
+              </thead>
+              <tbody id="wallet-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: DATA STORY & EMBED STUDIO -->
+    <section class="panel-view" id="view-studio">
+      <div class="split-2">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Auto-Generated Daily X Thread</h2>
+              <p class="muted">Deterministic 5-post data story compiled from live CoinGecko &amp; Solana metrics (zero hallucinated numbers).</p>
+            </div>
+            <button class="btn btn-primary btn-sm" id="copy-thread-btn" type="button">Copy All 5 Posts</button>
+          </div>
+          <div id="thread-list" class="thread-list"></div>
+        </div>
+
+        <div class="stack-col">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>Newsletter Markdown Digest</h2>
+                <p class="muted">Ready to paste into Substack, Mirror, Paragraph, or Ghost.</p>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-ghost btn-sm" id="copy-md-btn" type="button">Copy MD</button>
+                <button class="btn btn-ghost btn-sm" id="download-md-btn" type="button">Download .md</button>
+              </div>
+            </div>
+            <pre id="markdown-preview" class="code-box"></pre>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>Live Embeddable Widget</h2>
+                <p class="muted">Drop live Solana data cards directly into articles and blogs.</p>
+              </div>
+              <button class="btn btn-ghost btn-sm" id="copy-embed-btn" type="button">Copy Embed Code</button>
+            </div>
+            <div class="seg-group mb-10" id="embed-selector">
+              <button class="seg active" data-embed="narratives" type="button">Narratives</button>
+              <button class="seg" data-embed="pools" type="button">Pool Scanner</button>
+            </div>
+            <pre id="embed-code" class="code-box code-box-sm"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER WITH REQUIRED COINGECKO ATTRIBUTION -->
+    <footer class="footer" id="footer">
+      <div class="attribution">
+        <span>Market &amp; on-chain pool data powered by</span>
+        <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">CoinGecko API</a>
+        <span>· Live chain state &amp; wallet balances via Solana Mainnet RPC</span>
+      </div>
+      <div class="footer-meta" id="footer-updated">Updated —</div>
+    </footer>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
